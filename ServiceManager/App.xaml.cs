@@ -2,10 +2,8 @@
 using System.Windows;
 using FileIOHelper.Helpers;
 using FileIOHelper;
-
 using ServiceManager.Services;
 using ServiceManager.ViewModels;
-
 using SingletonManager;
 
 namespace ServiceManager
