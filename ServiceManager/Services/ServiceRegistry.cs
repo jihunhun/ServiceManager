@@ -3,16 +3,16 @@ using System.ServiceProcess;
 using FileIOHelper;
 using Newtonsoft.Json;
 using ServiceManager.Models.Service;
-using ServiceManager.Service.Interface;
+using ServiceManager.Services.Interface;
 using SingletonManager;
 
-namespace ServiceManager.Service
+namespace ServiceManager.Services
 {
     public class ServiceRegistry : IServiceRegistry
     {
         private ObservableCollection<ServiceInfo> _services = new ObservableCollection<ServiceInfo>();
 
-        private IIOHelper _regManager = Singletons.Instance.GetKeyedSingleton<IIOHelper>(App.IReg);
+        private IIOHelper _regManager = Singletons.Instance.GetKeyedSingleton<IIOHelper>(App._iReg);
         private string _regSectionString = "service";
 
         /// <summary>

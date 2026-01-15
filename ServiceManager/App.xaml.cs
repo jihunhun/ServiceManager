@@ -1,12 +1,12 @@
-﻿using System.Configuration;
-using System.Data;
+﻿using System.Threading;
 using System.Windows;
-using ServiceManager.Services;
-using SingletonManager;
-using FileIOHelper;
 using FileIOHelper.Helpers;
-using ServiceManager.Service.Interface;
-using ServiceManager.Service;
+using FileIOHelper;
+
+using ServiceManager.Services;
+using ServiceManager.ViewModels;
+
+using SingletonManager;
 
 namespace ServiceManager
 {
@@ -15,33 +15,48 @@ namespace ServiceManager
     /// </summary>
     public partial class App : Application
     {
+        public static string _iService = "IService";
+        public static string _iServiceReg = "IServiceReg";
+        public static string _iReg = "IReg";
 
-        public static string IService = "IService";
-        public static string IServiceReg = "IServiceReg";
-        public static string IReg = "IReg";
-
-        private static Mutex _mutex;
-        private string RegPath = @"software\secuidea";
+        private static Mutex? _mutex;
+        private readonly string _regPath = @"software\secuidea";
 
         protected override void OnStartup(StartupEventArgs e)
         {
             const string appName = "ServiceManager";
-            bool isNewInstance;
 
-            _mutex = new Mutex(true, appName, out isNewInstance);
+            _mutex = new Mutex(true, appName, out bool isNewInstance);
 
             if (!isNewInstance)
             {
-                MessageBox.Show("이미 실행 중인 프로그램이 있습니다.", "중복 실행 방지", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    "이미 실행 중인 프로그램이 있습니다.",
+                    "중복 실행 방지",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
                 Environment.Exit(0);
                 return;
             }
 
             base.OnStartup(e);
 
-            Singletons.Instance.AddKeyedSingleton<IIOHelper>(IReg, new RegistryHelper(RegPath, Microsoft.Win32.RegistryHive.LocalMachine));
-            Singletons.Instance.AddKeyedSingleton<IServiceControlService>(IService, new ServiceControlService());
-            Singletons.Instance.AddKeyedSingleton<IServiceRegistry>(IServiceReg, new ServiceRegistry());
+            // 서비스 등록
+            Singletons.Instance.AddKeyedSingleton<IIOHelper>(_iReg, new RegistryHelper(_regPath, Microsoft.Win32.RegistryHive.LocalMachine));
+
+            var serviceControlService = new ServiceControlService();
+            var serviceRegistry = new ServiceRegistry();
+            var dialogService = new DialogService();
+
+            // ViewModel 생성 (생성자 주입)
+            var viewModel = new MainWindowViewModel(
+                serviceControlService,
+                serviceRegistry,
+                dialogService);
+
+            // View 생성 및 표시
+            var mainWindow = new MainWindow(viewModel);
+            mainWindow.Show();
         }
     }
 

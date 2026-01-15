@@ -1,7 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using ServiceManager.Models.Service;
 
-namespace ServiceManager.Service.Interface
+namespace ServiceManager.Services.Interface
 {
     public interface IServiceRegistry
     {

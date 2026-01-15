@@ -1,7 +1,7 @@
 ﻿using System.ServiceProcess;
 using System.Threading.Tasks;
 
-namespace ServiceManager.Service.Interface
+namespace ServiceManager.Services.Interface
 {
     public interface IServiceControlService
     {

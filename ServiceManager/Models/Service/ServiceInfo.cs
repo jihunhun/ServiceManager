@@ -5,11 +5,11 @@ using System.ServiceProcess;
 using System.Text;
 using System.Threading.Tasks;
 
-using ServiceManager.ViewModels;
+using ServiceManager.ViewModels.Base;
 
 namespace ServiceManager.Models.Service;
 
-public class ServiceInfo : PropertyChangeNotifier, ICloneable
+public class ServiceInfo : ViewModelBase, ICloneable
 {
     public string? Name { get; set; }
     public string? Description { get; set; }
@@ -17,7 +17,7 @@ public class ServiceInfo : PropertyChangeNotifier, ICloneable
     public ServiceControllerStatus? Status
     {
         get => _status;
-        set => SetField(ref _status, value);
+        set => SetProperty(ref _status, value);
     }
     public string? StartOption { get; set; }
     public string? ExePath { get; set; }

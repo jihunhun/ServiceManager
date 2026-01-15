@@ -1,12 +1,13 @@
-﻿using ServiceManager.Service.Interface;
-using ServiceManager.ViewModels;
+﻿using ServiceManager.Models.Service;
+using ServiceManager.Services.Interface;
+using ServiceManager.ViewModels.Base;
 using System;
 using System.ServiceProcess;
 using System.Threading.Tasks;
 
 namespace ServiceManager.Services
 {
-    public class ServiceControlService : PropertyChangeNotifier, IServiceControlService
+    public class ServiceControlService : ViewModelBase, IServiceControlService
     {
         private string ServiceName = string.Empty;
         private readonly TimeSpan _timeout = TimeSpan.FromSeconds(30);
@@ -15,14 +16,14 @@ namespace ServiceManager.Services
         public ServiceControllerStatus Status
         {
             get => _status;
-            private set => SetField(ref _status, value);
+            private set => SetProperty(ref _status, value);
         }
 
         private string _statusMessage = string.Empty;
         public string StatusMessage
         {
             get => _statusMessage;
-            set => SetField(ref _statusMessage, value);
+            set => SetProperty(ref _statusMessage, value);
         }
 
         public ServiceControlService()
