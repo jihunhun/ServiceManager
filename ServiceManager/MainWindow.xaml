@@ -1,0 +1,156 @@
+﻿<Window x:Class="ServiceManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+        xmlns:local="clr-namespace:ServiceManager"
+        mc:Ignorable="d"
+        Title="ServiceManager" Height="735" Width="1296"
+        Background="#36393F" WindowStartupLocation="CenterScreen" WindowStyle="None"
+        AllowsTransparency="True" ResizeMode="NoResize">
+
+    <Window.Resources>
+        <local:ServiceEnumToStringConverter x:Key="EnumToStringConverter" />
+        <SolidColorBrush x:Key="clBr" Color="#2F3136" />
+    </Window.Resources>
+
+    <Grid>
+        <!-- 상단 창 제어 버튼 패널 -->
+        <DockPanel LastChildFill="True" Background="#2F3136" Height="30" VerticalAlignment="Top" MouseLeftButtonDown="DockPanel_MouseLeftButtonDown">
+            <TextBlock Text="ServiceManager"
+                   VerticalAlignment="Center"
+                   FontFamily="Arial"
+                   FontSize="14"
+                   Foreground="#FFFFFF"
+                   Margin="10,0,0,0" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" DockPanel.Dock="Right">
+                <Button Content="❌"
+                    FontSize="12"
+                    Width="30"
+                    Height="30"
+                    Background="#2F3136"
+                    Foreground="#F04747"
+                    BorderBrush="Transparent"
+                    Cursor="Hand"
+                    Click="Close">
+                    <Button.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="1" Opacity="0.4"/>
+                    </Button.Effect>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 전체 레이아웃을 Border로 감싸서 Discord 스타일 적용 -->
+        <Border BorderBrush="#202225" BorderThickness="2" CornerRadius="10" Padding="20" Background="#2F3136" Margin="20,50,20,20">
+            <Grid>
+                <!-- 서비스 제어 버튼 영역 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,5,0,10">
+                    <Button Content="서비스 시작"
+                        Width="120"
+                        Height="35"
+                        Background="#3BA55D"
+                        Foreground="White"
+                        FontFamily="Arial"
+                        BorderBrush="#3BA55D"
+                        BorderThickness="1"
+                        Margin="0,0,10,0"
+                        Cursor="Hand"
+                        Click="StartService">
+                        <Button.Effect>
+                            <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="3" Opacity="0.6"/>
+                        </Button.Effect>
+                    </Button>
+                    <Button Content="서비스 중지"
+                        Width="120"
+                        Height="35"
+                        Background="#F04747"
+                        Foreground="White"
+                        FontFamily="Arial"
+                        BorderBrush="#F04747"
+                        BorderThickness="1"
+                        Margin="0,0,10,0"
+                        Cursor="Hand"
+                        Click="StopService">
+                        <Button.Effect>
+                            <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="3" Opacity="0.6"/>
+                        </Button.Effect>
+                    </Button>
+                    <Button Content="서비스 목록 추가"
+                        Width="120"
+                        Height="35"
+                        Background="#5865F2"
+                        Foreground="White"
+                        FontFamily="Arial"
+                        BorderBrush="#5865F2"
+                        BorderThickness="1"
+                        Margin="0,0,10,0"
+                        Cursor="Hand"
+                        Click="RegService">
+                        <Button.Effect>
+                            <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="3" Opacity="0.6"/>
+                        </Button.Effect>
+                    </Button>
+                    <Button Content="서비스 목록 삭제"
+                        Width="120"
+                        Height="35"
+                        Background="#D9534F"
+                        Foreground="White"
+                        FontFamily="Arial"
+                        BorderBrush="#D9534F"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        Click="DelService">
+                        <Button.Effect>
+                            <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="3" Opacity="0.6"/>
+                        </Button.Effect>
+                    </Button>
+                </StackPanel>
+
+                <!-- 데이터 그리드 영역 -->
+                <DataGrid x:Name="ServiceDataGrid" FontSize="15" AutoGenerateColumns="False" HeadersVisibility="Column"
+                      CanUserAddRows="False" Margin="0,65,0,0" BorderBrush="#4E5058"
+                      BorderThickness="1" SelectedCellsChanged="ServiceDataGrid_SelectedCellsChanged" MouseLeftButtonDown="ServiceDataGrid_MouseLeftButtonDown" CanUserSortColumns="True"
+                      SelectionMode="Single" SelectionUnit="FullRow">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGrid">
+                            <Setter Property="Background" Value="{StaticResource clBr}" />
+                        </Style>
+                        <Style TargetType="DataGridCell">
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="White" />
+                                    <Setter Property="Foreground" Value="Black" />
+                                </Trigger>
+                            </Style.Triggers>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Background" Value="{StaticResource clBr}" />
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <!-- 헤더 셀의 배경색 설정 -->
+                            <Setter Property="Background" Value="#36393F" />
+                            <!-- 헤더 셀의 텍스트 색상 설정 -->
+                            <Setter Property="Foreground" Value="White" />
+                            <!-- 헤더 셀의 텍스트 정렬 설정 -->
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            <!-- 헤더 셀의 폰트 스타일 설정 -->
+                            <Setter Property="FontWeight" Value="Bold" />
+                            <Setter Property="FontSize" Value="16" />
+                            <!-- 여백 설정 -->
+                            <Setter Property="Padding" Value="5"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="300"/>
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="300"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status, Converter={StaticResource EnumToStringConverter}}" Width="100"/>
+                        <DataGridTextColumn Header="Start Option" Binding="{Binding StartOption}" Width="130"/>
+                        <DataGridTextColumn Header="Exe Path" Binding="{Binding ExePath}" Width="380"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
