@@ -32,7 +32,7 @@ namespace ServiceManager.Services
                 // 외부에서 리스트 조회 시 얕은 복사 사용
                 return _services.ToList();
             }
-            catch (Exception ex)
+            catch
             {
                 throw;
             }
@@ -57,9 +57,9 @@ namespace ServiceManager.Services
                 _services = ObjectList;
                 return Task.FromResult((true, "Success"));
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                throw;
             }
         }
 
@@ -74,9 +74,9 @@ namespace ServiceManager.Services
                 _regManager.WriteValue(_regSectionString, "ServiceList", service);
                 return Task.FromResult((true, "Success"));
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                throw;
             }
         }
 
@@ -103,9 +103,9 @@ namespace ServiceManager.Services
                 }
                 return Task.FromResult((false, "서비스를 찾을 수 없습니다."));
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                throw;
             }
         }
 

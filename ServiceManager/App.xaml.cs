@@ -40,9 +40,9 @@ namespace ServiceManager
             base.OnStartup(e);
 
             // 서비스 등록
-            var RegManager = new RegistryHelper(_regPath, Microsoft.Win32.RegistryHive.LocalMachine);
+            var regManager = new RegistryHelper(_regPath, Microsoft.Win32.RegistryHive.LocalMachine);
             var serviceControlService = new ServiceControlService();
-            var serviceRegistry = new ServiceRegistry(RegManager);
+            var serviceRegistry = new ServiceRegistry(regManager);
             var dialogService = new DialogService();
 
             // ViewModel 생성 (생성자 주입)
