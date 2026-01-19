@@ -22,6 +22,7 @@ public class RelayCommand : ICommand
     }
 
     // wpf가 자동으로 구독하는 이벤트
+    // UI 상태 변경을 감지
     public event EventHandler? CanExecuteChanged
     {
         add => CommandManager.RequerySuggested += value;
@@ -60,7 +61,7 @@ public class AsyncRelayCommand : ICommand
         if (_isExecuting) return;
 
         _isExecuting = true;
-        CommandManager.InvalidateRequerySuggested();
+        CommandManager.InvalidateRequerySuggested(); // 실행 시작: UI 버튼 비활성
 
         try
         {
@@ -69,7 +70,7 @@ public class AsyncRelayCommand : ICommand
         finally
         {
             _isExecuting = false;
-            CommandManager.InvalidateRequerySuggested();
+            CommandManager.InvalidateRequerySuggested(); // 실행 종료: UI 버튼 활성
         }
     }
 

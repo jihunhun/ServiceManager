@@ -3,14 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
 using Microsoft.Win32;
 
 namespace ServiceManager.Utils
 {
     public class RegistryServiceUtils
     {
-        //서비스 파일 실행경로를 통해 레지스트리에서 서비스 정보 가져오기
+        // 서비스 파일 실행경로를 통해 레지스트리에서 서비스 정보 가져오기
         public static string GetServiceNameByExecutablePath(string exeFilePath)
         {
             try

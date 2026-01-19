@@ -1,9 +1,6 @@
-﻿using ServiceManager.Models.Service;
-using ServiceManager.Services.Interface;
+﻿using ServiceManager.Services.Interface;
 using ServiceManager.ViewModels.Base;
-using System;
 using System.ServiceProcess;
-using System.Threading.Tasks;
 
 namespace ServiceManager.Services
 {

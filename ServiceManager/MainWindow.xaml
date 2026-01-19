@@ -60,6 +60,12 @@
                             Command="{Binding StopServiceCommand}" 
                             Margin="0,0,10,0"/>
 
+                    <Button Content="서비스 재시작" 
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#a2a29e" BorderBrush="#a2a29e"
+                            Command="{Binding ReStartServiceCommand}" 
+                            Margin="0,0,10,0"/>
+
                     <Button Content="서비스 목록 추가" 
                             Style="{StaticResource ActionButtonStyle}"
                             Background="#5865F2" BorderBrush="#5865F2"

@@ -63,6 +63,7 @@ namespace ServiceManager.ViewModels
         public ICommand AddServiceCommand { get; }
         public ICommand RemoveServiceCommand { get; }
         public ICommand LoadServicesCommand { get; }
+        public ICommand ReStartServiceCommand { get; }
 
         #endregion
 
@@ -83,6 +84,7 @@ namespace ServiceManager.ViewModels
             AddServiceCommand = new AsyncRelayCommand(AddServiceAsync);
             RemoveServiceCommand = new AsyncRelayCommand(RemoveServiceAsync, CanExecuteServiceCommand);
             LoadServicesCommand = new AsyncRelayCommand(LoadServicesAsync);
+            ReStartServiceCommand = new AsyncRelayCommand(ReStartServiceAsync, CanExecuteServiceCommand);
 
             // 타이머 설정
             _serviceWatcher = new System.Timers.Timer(500);
@@ -233,6 +235,24 @@ namespace ServiceManager.ViewModels
             if (failedServices.Any())
             {
                 _dialogService.ShowError($"제거 실패:\n{string.Join("\n", failedServices)}");
+            }
+        }
+
+        // 서비스 재시작 (다중 선택 지원)
+        private async Task ReStartServiceAsync(object? parameter)
+        {
+            if (SelectedServices == null || !SelectedServices.Any()) return;
+
+            try
+            {
+                // 서비스 중지
+                await StopServiceAsync(parameter);
+                // 서비스 실행
+                await StartServiceAsync(parameter);
+            }
+            catch (Exception ex)
+            {
+                _dialogService.ShowError($"서비스 재시작 오류: {ex.Message}");
             }
         }
 
