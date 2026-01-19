@@ -40,10 +40,9 @@ namespace ServiceManager
             base.OnStartup(e);
 
             // 서비스 등록
-            Singletons.Instance.AddKeyedSingleton<IIOHelper>(_iReg, new RegistryHelper(_regPath, Microsoft.Win32.RegistryHive.LocalMachine));
-
+            var RegManager = new RegistryHelper(_regPath, Microsoft.Win32.RegistryHive.LocalMachine);
             var serviceControlService = new ServiceControlService();
-            var serviceRegistry = new ServiceRegistry();
+            var serviceRegistry = new ServiceRegistry(RegManager);
             var dialogService = new DialogService();
 
             // ViewModel 생성 (생성자 주입)

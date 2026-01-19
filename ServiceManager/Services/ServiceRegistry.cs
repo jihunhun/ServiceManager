@@ -12,8 +12,13 @@ namespace ServiceManager.Services
     {
         private ObservableCollection<ServiceInfo> _services = new ObservableCollection<ServiceInfo>();
 
-        private IIOHelper _regManager = Singletons.Instance.GetKeyedSingleton<IIOHelper>(App._iReg);
+        private readonly IIOHelper _regManager;
         private string _regSectionString = "service";
+
+        public ServiceRegistry(IIOHelper iOHelper)
+        {
+            _regManager = iOHelper;
+        }
 
         /// <summary>
         /// 서비스 리스트 반환
