@@ -11,7 +11,7 @@ namespace ServiceManager.Services.Interface
         /// <returns></returns>
         Task<(bool success, string message)> RegLoadServiceList();
         /// <summary>
-        /// 서비스 목록 저장하기
+        /// 서비스 목록에 저장하기
         /// </summary>
         /// <returns></returns>
         Task<(bool success, string message)> RegSaveServiceList();
@@ -21,13 +21,13 @@ namespace ServiceManager.Services.Interface
         /// <returns></returns>
         List<ServiceInfo> Rtn_ServiceList();
         /// <summary>
-        /// 서비스 삭제
+        /// 서비스 목록에서 삭제
         /// </summary>
         /// <param name="serviceName"></param>
         /// <returns></returns>
         Task<(bool success, string message)> RegDelService(string serviceName);
         /// <summary>
-        /// 
+        /// 서비스 목록에 추가
         /// </summary>
         /// <param name="serviceInfo"></param>
         /// <param name="servicePath"></param>

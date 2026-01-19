@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
+using ServiceManager.Models.Service;
 using ServiceManager.ViewModels;
 
 namespace ServiceManager;
@@ -51,6 +52,14 @@ public partial class MainWindow : Window
         {
             WindowState = WindowState.Maximized;
             MaximizeButton.Content = "🗗";  // 복원 아이콘
+        }
+    }
+
+    private void ServiceDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm)
+        {
+            vm.SelectedServices = ServiceDataGrid.SelectedItems.Cast<ServiceInfo>().ToList();
         }
     }
 

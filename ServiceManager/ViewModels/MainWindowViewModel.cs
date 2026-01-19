@@ -32,17 +32,15 @@ namespace ServiceManager.ViewModels
             set => SetProperty(ref _services, value);
         }
 
-        // 선택된 서비스
-        private ServiceInfo? _selectedService;
-        public ServiceInfo? SelectedService
+        // 선택된 서비스 목록 (다중 선택)
+        private IList<ServiceInfo> _selectedServices = new List<ServiceInfo>();
+        public IList<ServiceInfo> SelectedServices
         {
-            get => _selectedService;
+            get => _selectedServices;
             set
             {
-                if (SetProperty(ref _selectedService, value))
+                if (SetProperty(ref _selectedServices, value))
                 {
-                    // 선택 변경 시 Command의 CanExecute 재평가
-                    // 버튼 활성화/비활성화
                     CommandManager.InvalidateRequerySuggested();
                 }
             }
@@ -104,44 +102,71 @@ namespace ServiceManager.ViewModels
             _serviceWatcher.Start();
         }
 
+        // 다중 선택 지원하도록 수정
         private bool CanExecuteServiceCommand(object? parameter)
         {
-            return SelectedService != null && !string.IsNullOrEmpty(SelectedService.ServiceName);
+            return SelectedServices != null && SelectedServices.Any();
         }
 
+        // 서비스 실행 (다중 선택 지원)
         private async Task StartServiceAsync(object? parameter)
         {
-            if (SelectedService?.ServiceName == null) return;
+            if (SelectedServices == null || !SelectedServices.Any()) return;
 
-            try
+            var failedServices = new List<string>();
+
+            foreach (var service in SelectedServices.ToList())
             {
-                var result = await _serviceControlService.StartServiceAsync(SelectedService.ServiceName);
-                if (!result.success)
+                if (string.IsNullOrEmpty(service.ServiceName)) continue;
+
+                try
                 {
-                    _dialogService.ShowError($"서비스 시작 실패: {result.message}");
+                    var result = await _serviceControlService.StartServiceAsync(service.ServiceName);
+                    if (!result.success)
+                    {
+                        failedServices.Add($"{service.Name}: {result.message}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failedServices.Add($"{service.Name}: {ex.Message}");
                 }
             }
-            catch (Exception ex)
+
+            if (failedServices.Any())
             {
-                _dialogService.ShowError($"오류: {ex.Message}");
+                _dialogService.ShowError($"서비스 시작 실패:\n{string.Join("\n", failedServices)}");
             }
         }
 
+        // 서비스 중지 (다중 선택 지원)
         private async Task StopServiceAsync(object? parameter)
         {
-            if (SelectedService?.ServiceName == null) return;
+            if (SelectedServices == null || !SelectedServices.Any()) return;
 
-            try
+            var failedServices = new List<string>();
+
+            foreach (var service in SelectedServices.ToList())
             {
-                var result = await _serviceControlService.StopServiceAsync(SelectedService.ServiceName);
-                if (!result.success)
+                if (string.IsNullOrEmpty(service.ServiceName)) continue;
+
+                try
                 {
-                    _dialogService.ShowError($"서비스 중지 실패: {result.message}");
+                    var result = await _serviceControlService.StopServiceAsync(service.ServiceName);
+                    if (!result.success)
+                    {
+                        failedServices.Add($"{service.Name}: {result.message}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failedServices.Add($"{service.Name}: {ex.Message}");
                 }
             }
-            catch (Exception ex)
+
+            if (failedServices.Any())
             {
-                _dialogService.ShowError($"오류: {ex.Message}");
+                _dialogService.ShowError($"서비스 중지 실패:\n{string.Join("\n", failedServices)}");
             }
         }
 
@@ -169,27 +194,45 @@ namespace ServiceManager.ViewModels
             }
         }
 
+        // 서비스 삭제 (다중 선택 지원)
         private async Task RemoveServiceAsync(object? parameter)
         {
-            if (SelectedService?.Name == null) return;
+            if (SelectedServices == null || !SelectedServices.Any()) return;
 
-            try
+            var failedServices = new List<string>();
+            var successCount = 0;
+
+            foreach (var service in SelectedServices.ToList())
             {
-                var result = await _serviceRegistry.RegDelService(SelectedService.Name);
+                if (string.IsNullOrEmpty(service.Name)) continue;
 
-                if (result.success)
+                try
                 {
-                    _dialogService.ShowSuccess("서비스 목록에서 제거되었습니다.");
-                    await SaveAndReloadServicesAsync();
+                    var result = await _serviceRegistry.RegDelService(service.Name);
+                    if (result.success)
+                    {
+                        successCount++;
+                    }
+                    else
+                    {
+                        failedServices.Add(service.Name);
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    _dialogService.ShowError("제거할 서비스 목록을 선택해주세요.");
+                    failedServices.Add($"{service.Name}: {ex.Message}");
                 }
             }
-            catch (Exception ex)
+
+            if (successCount > 0)
             {
-                _dialogService.ShowError($"오류: {ex.Message}");
+                _dialogService.ShowSuccess($"{successCount}개의 서비스가 목록에서 제거되었습니다.");
+                await SaveAndReloadServicesAsync();
+            }
+
+            if (failedServices.Any())
+            {
+                _dialogService.ShowError($"제거 실패:\n{string.Join("\n", failedServices)}");
             }
         }
 

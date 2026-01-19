@@ -101,14 +101,16 @@
                 <!-- DataGrid 바인딩 -->
                 <DataGrid x:Name="ServiceDataGrid" 
                           ItemsSource="{Binding Services}"
-                          SelectedItem="{Binding SelectedService, Mode=TwoWay}"
                           Background="{StaticResource clBr}"
                           IsReadOnly="True"
                           AutoGenerateColumns="False" 
-                          SelectionMode="Single" 
+                          SelectionMode="Extended" 
                           SelectionUnit="FullRow"
                           HeadersVisibility="Column"
                           Margin="0,65,0,0"
+                          BorderThickness="2"
+                          BorderBrush="#202225"
+                          SelectionChanged="ServiceDataGrid_SelectionChanged"
                           MouseLeftButtonDown="ServiceDataGrid_MouseLeftButtonDown">
                     <DataGrid.CellStyle>
                         <Style TargetType="DataGridCell">
@@ -124,8 +126,8 @@
                         </Style>
                     </DataGrid.CellStyle>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="200"/>
-                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="200"/>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="250"/>
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="250"/>
                         <DataGridTextColumn Header="Status" Binding="{Binding Status, Converter={StaticResource EnumToStringConverter}}" Width="100"/>
                         <DataGridTextColumn Header="Start Option" Binding="{Binding StartOption}" Width="100"/>
                         <DataGridTextColumn Header="Exe Path" Binding="{Binding ExePath}" MinWidth="200" Width="*"/>
