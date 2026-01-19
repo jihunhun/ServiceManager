@@ -179,12 +179,19 @@ namespace ServiceManager.ViewModels
 
             try
             {
-                string serviceInfo = RegistryServiceUtils.GetServiceNameByExecutablePath(filePath);
+                var serviceInfo = RegistryServiceUtils.GetServiceInfoByExecutablePath(filePath);
+
+                if (serviceInfo == null || !serviceInfo.IsValid)
+                {
+                    _dialogService.ShowError("잘못된 파일이거나 존재하지 않는 서비스입니다.");
+                    return;
+                }
+
                 var result = await _serviceRegistry.RegInsService(serviceInfo, filePath);
 
                 if (!result.success)
                 {
-                    _dialogService.ShowError("잘못된 파일이거나 존재하지 않는 서비스입니다.");
+                    _dialogService.ShowError(result.message);
                     return;
                 }
 

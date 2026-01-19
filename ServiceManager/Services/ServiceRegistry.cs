@@ -36,7 +36,7 @@ namespace ServiceManager.Services
         /// <summary>
         /// 서비스 목록 불러오기
         /// </summary>
-        public async Task<(bool success, string message)> RegLoadServiceList()
+        public Task<(bool success, string message)> RegLoadServiceList()
         {
             try
             {
@@ -45,12 +45,12 @@ namespace ServiceManager.Services
                 string list = _regManager.ReadValue(_regSectionString, "ServiceList", "");
 
                 if (string.IsNullOrEmpty(list))
-                    return (false, "List is null");
+                    return Task.FromResult((false, "List is null"));
 
                 var ObjectList = JsonConvert.DeserializeObject<ObservableCollection<ServiceInfo>>(list);
 
                 _services = ObjectList;
-                return (true, "Success");
+                return Task.FromResult((true, "Success"));
             }
             catch (Exception ex)
             {
@@ -61,13 +61,13 @@ namespace ServiceManager.Services
         /// <summary>
         /// 서비스 목록 저장하기
         /// </summary>
-        public async Task<(bool success, string message)> RegSaveServiceList()
+        public Task<(bool success, string message)> RegSaveServiceList()
         {
             try
             {
                 string service = JsonConvert.SerializeObject(_services);
                 _regManager.WriteValue(_regSectionString, "ServiceList", service);
-                return (true, "Success");
+                return Task.FromResult((true, "Success"));
             }
             catch (Exception ex)
             {
@@ -81,7 +81,7 @@ namespace ServiceManager.Services
         /// <param name="serviceName"></param>
         /// <returns></returns>
         /// <exception cref="Exception"></exception>
-        public async Task<(bool success, string message)> RegDelService(string serviceName)
+        public Task<(bool success, string message)> RegDelService(string serviceName)
         {
             try
             {
@@ -92,11 +92,11 @@ namespace ServiceManager.Services
                         if (_services[i].Name == serviceName)
                         {
                             _services.Remove(_services[i]);
-                            return (true, "Success");
+                            return Task.FromResult((true, "Success"));
                         }
                     }
                 }
-                return (false, "serviceName is null");
+                return Task.FromResult((false, "serviceName is null"));
             }
             catch (Exception ex)
             {
@@ -107,57 +107,41 @@ namespace ServiceManager.Services
         /// <summary>
         /// 서비스 추가
         /// </summary>
-        /// <param name="serviceInfo"></param>
+        /// <param name="registryInfo"></param>
         /// <param name="servicePath"></param>
         /// <returns></returns>
         /// <exception cref="Exception"></exception>
-        public async Task<(bool success, string message)> RegInsService(string serviceInfo, string servicePath)
+        public Task<(bool success, string message)> RegInsService(ServiceRegistryInfo? registryInfo, string servicePath)
         {
+            if (registryInfo == null || !registryInfo.IsValid)
+                return Task.FromResult((false, "유효하지 않은 서비스 정보입니다."));
+
+            if (string.IsNullOrEmpty(servicePath))
+                return Task.FromResult((false, "서비스 경로가 필요합니다."));
+
             try
             {
-                if (serviceInfo != null && servicePath != null)
-                {
-                    string[] tmp = serviceInfo.Split('|');
-                    string displayName = tmp[0];
-                    string discriptino = tmp[1];
-                    string startOption = string.Empty;
-                    string ServiceName = tmp[3];
+                var displayName = !string.IsNullOrEmpty(registryInfo.DisplayName) ? registryInfo.DisplayName : registryInfo.ServiceName!;
 
-                    switch (tmp[2])
-                    {
-                        case "2":
-                            startOption = "AutoMatic";
-                            break;
-                        case "3":
-                            startOption = "Manual";
-                            break;
-                        case "4":
-                            startOption = "Disabled";
-                            break;
-                        default:
-                            startOption = "Unknown";
-                            break;
-                    }
+                using var sc = new ServiceController(registryInfo.ServiceName);
+                var status = sc.Status;
 
-                    if (displayName == "" || displayName == null)
-                    {
-                        displayName = ServiceName;
-                    }
-                    ServiceController sc = new ServiceController(displayName);
-                    ServiceControllerStatus Status = sc.Status;
+                var service = new ServiceInfo();
+                service.Init(
+                    displayName,
+                    registryInfo.Description ?? string.Empty,
+                    status,
+                    registryInfo.StartTypeString,  // DTO의 속성 활용
+                    servicePath,
+                    registryInfo.ServiceName!
+                );
 
-                    ServiceInfo service = new ServiceInfo();
-                    service.Init(displayName, discriptino, Status, startOption, servicePath, ServiceName);
-
-                    _services.Add(service);
-
-                    return (true, "Success");
-                }
-                return (false, "Parameter is null");
+                _services.Add(service);
+                return Task.FromResult((true, "Success"));
             }
-            catch (Exception ex)
+            catch (InvalidOperationException)
             {
-                throw new Exception(ex.Message);
+                return Task.FromResult((false, "서비스를 찾을 수 없습니다."));
             }
         }
     }

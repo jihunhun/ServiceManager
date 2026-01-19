@@ -29,9 +29,9 @@ namespace ServiceManager.Services.Interface
         /// <summary>
         /// 서비스 목록에 추가
         /// </summary>
-        /// <param name="serviceInfo"></param>
+        /// <param name="registryInfo"></param>
         /// <param name="servicePath"></param>
         /// <returns></returns>
-        Task<(bool success, string message)> RegInsService(string serviceInfo, string servicePath);
+        Task<(bool success, string message)> RegInsService(ServiceRegistryInfo? registryInfo, string servicePath);
     }
 }

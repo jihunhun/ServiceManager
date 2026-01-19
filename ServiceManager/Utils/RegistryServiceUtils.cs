@@ -1,57 +1,73 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
+using ServiceManager.Models.Service;
 
 namespace ServiceManager.Utils
 {
-    public class RegistryServiceUtils
+    public static class RegistryServiceUtils
     {
-        // 서비스 파일 실행경로를 통해 레지스트리에서 서비스 정보 가져오기
-        public static string GetServiceNameByExecutablePath(string exeFilePath)
-        {
-            try
-            {
-                string registryPath = @"SYSTEM\CurrentControlSet\Services";
-                using (RegistryKey servicesKey = Registry.LocalMachine.OpenSubKey(registryPath))
-                {
-                    if (servicesKey != null)
-                    {
-                        foreach (string serviceName in servicesKey.GetSubKeyNames())
-                        {
-                            using (RegistryKey serviceKey = servicesKey.OpenSubKey(serviceName))
-                            {
-                                if (serviceKey != null)
-                                {
-                                    object imagePath = serviceKey.GetValue("ImagePath");
-                                    if (imagePath != null)
-                                    {
-                                        // 경로에서 큰 따옴표 제거 및 공백 제거
-                                        string imagePathString = imagePath.ToString().Replace("\"", "").Trim();
+        private const string ServicesRegistryPath = @"SYSTEM\CurrentControlSet\Services";
 
-                                        // 실행 파일 경로가 일치하는지 확인
-                                        if (string.Equals(imagePathString, exeFilePath, StringComparison.OrdinalIgnoreCase))
-                                        {
-                                            string displayName = serviceKey.GetValue("DisplayName")?.ToString();
-                                            string description = serviceKey.GetValue("Description")?.ToString();
-                                            string startValue = serviceKey.GetValue("Start")?.ToString();
-                                            return displayName + "|" + description + "|" + startValue + "|" + serviceName;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
+        /// <summary>
+        /// 실행 파일 경로로 레지스트리에서 서비스 정보를 조회합니다.
+        /// </summary>
+        /// <param name="exeFilePath">서비스 실행 파일 경로</param>
+        /// <returns>서비스 정보 DTO, 찾지 못하면 null</returns>
+        public static ServiceRegistryInfo? GetServiceInfoByExecutablePath(string exeFilePath)
+        {
+            if (string.IsNullOrWhiteSpace(exeFilePath))
+                return null;
+
+            using var servicesKey = Registry.LocalMachine.OpenSubKey(ServicesRegistryPath);
+            if (servicesKey == null)
+                return null;
+
+            // 등록된 하위 서비스를 순회
+            foreach (string serviceName in servicesKey.GetSubKeyNames())
             {
-                throw;
+                using var serviceKey = servicesKey.OpenSubKey(serviceName);
+                if (serviceKey == null)
+                    continue;
+
+                // 서비스의 실행 파일 경로
+                var imagePath = serviceKey.GetValue("ImagePath")?.ToString();
+                if (string.IsNullOrEmpty(imagePath))
+                    continue;
+
+                // 경로 정규화: 따옴표 제거 및 공백 제거
+                var normalizedPath = NormalizeImagePath(imagePath);
+
+                if (string.Equals(normalizedPath, exeFilePath, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new ServiceRegistryInfo
+                    {
+                        ServiceName = serviceName,
+                        DisplayName = serviceKey.GetValue("DisplayName")?.ToString(),
+                        Description = serviceKey.GetValue("Description")?.ToString(),
+                        StartType = serviceKey.GetValue("Start") as int?,
+                        ImagePath = normalizedPath
+                    };
+                }
             }
 
             return null;
+        }
+
+        private static string NormalizeImagePath(string imagePath)
+        {
+            // 따옴표 제거 및 공백 제거
+            var normalized = imagePath.Replace("\"", "").Trim();
+
+            // 인자가 있는 경우 실행 파일 경로만 추출 (예: "C:\path\service.exe -arg1")
+            var spaceIndex = normalized.IndexOf(' ');
+            if (spaceIndex > 0 && normalized.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) == false)
+            {
+                // .exe로 끝나는 부분까지만 추출
+                var exeIndex = normalized.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+                if (exeIndex > 0)
+                    normalized = normalized.Substring(0, exeIndex + 4);
+            }
+
+            return normalized;
         }
     }
 }
