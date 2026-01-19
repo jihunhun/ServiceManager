@@ -17,32 +17,6 @@
 
     <Window.Resources>
         <local:ServiceEnumToStringConverter x:Key="EnumToStringConverter" />
-        <SolidColorBrush x:Key="clBr" Color="#2F3136" />
-        
-        <!-- 버튼 스타일 리소스화 -->
-        <Style x:Key="ActionButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="120"/>
-            <Setter Property="Height" Value="35"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontFamily" Value="Arial"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="3" Opacity="0.6"/>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        
-        <!-- 데이터 그리드 헤더 스타일 -->
-        <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#202225"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="BorderBrush" Value="#40444B"/>
-            <Setter Property="BorderThickness" Value="0,0,1,1"/>
-        </Style>
     </Window.Resources>
 
     <Grid>
@@ -112,19 +86,6 @@
                           BorderBrush="#202225"
                           SelectionChanged="ServiceDataGrid_SelectionChanged"
                           MouseLeftButtonDown="ServiceDataGrid_MouseLeftButtonDown">
-                    <DataGrid.CellStyle>
-                        <Style TargetType="DataGridCell">
-                            <Setter Property="Background" Value="#36393F"/>
-                            <Setter Property="BorderBrush" Value="#36393F"/>
-                            <Setter Property="Foreground" Value="White"/>
-                            <Style.Triggers>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="#5865F2"/>
-                                    <Setter Property="Foreground" Value="White"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGrid.CellStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="250"/>
                         <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="250"/>

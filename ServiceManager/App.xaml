@@ -3,6 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:ServiceManager">
     <Application.Resources>
-         
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/ScrollBarStyles.xaml"/>
+                <ResourceDictionary Source="Styles/ButtonStyles.xaml"/>
+                <ResourceDictionary Source="Styles/DataGridStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- 공통 리소스 -->
+            <SolidColorBrush x:Key="clBr" Color="#2F3136"/>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
