@@ -1,5 +1,8 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+
 using ServiceManager.ViewModels;
 
 namespace ServiceManager;
@@ -30,5 +33,32 @@ public partial class MainWindow : Window
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
+    }
+
+    private void ServiceDataGrid_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        // 클릭한 위치에 DataGridRow가 없으면 선택 해제
+        var hitTestResult = VisualTreeHelper.HitTest(ServiceDataGrid, e.GetPosition(ServiceDataGrid));
+        if (hitTestResult != null)
+        {
+            var dataGridRow = FindParent<DataGridRow>(hitTestResult.VisualHit);
+            if (dataGridRow == null)
+            {
+                ServiceDataGrid.SelectedItem = null;
+            }
+        }
+    }
+
+    // wpf visual tree를 거슬러 올라가며 특정 타입의 부모 요소를 찾는 헬퍼 메서드
+    private static T? FindParent<T>(DependencyObject child) where T : DependencyObject
+    {
+        var parent = VisualTreeHelper.GetParent(child);
+        while (parent != null)
+        {
+            if (parent is T typedParent)
+                return typedParent;
+            parent = VisualTreeHelper.GetParent(parent);
+        }
+        return null;
     }
 }
