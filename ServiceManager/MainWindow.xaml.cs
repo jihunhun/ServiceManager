@@ -35,6 +35,25 @@ public partial class MainWindow : Window
         Close();
     }
 
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
+    }
+
+    private void MaximizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized)
+        {
+            WindowState = WindowState.Normal;
+            MaximizeButton.Content = "🗖";  // 최대화 아이콘
+        }
+        else
+        {
+            WindowState = WindowState.Maximized;
+            MaximizeButton.Content = "🗗";  // 복원 아이콘
+        }
+    }
+
     private void ServiceDataGrid_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         // 클릭한 위치에 DataGridRow가 없으면 선택 해제

@@ -3,7 +3,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ServiceManager"
         Title="ServiceManager" Height="735" Width="1296" ResizeMode="CanResizeWithGrip"
-        Background="#36393F" WindowStyle="None" AllowsTransparency="True">
+        Background="#36393F" WindowStyle="SingleBorderWindow">
+
+    <!-- WindowChrome 설정 -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome 
+            CaptionHeight="30"
+            ResizeBorderThickness="5"
+            GlassFrameThickness="0"
+            CornerRadius="0"
+            UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
 
     <Window.Resources>
         <local:ServiceEnumToStringConverter x:Key="EnumToStringConverter" />
@@ -42,8 +52,17 @@
             <TextBlock Text="ServiceManager" VerticalAlignment="Center" 
                        Foreground="#FFFFFF" Margin="10,0,0,0"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
+                <Button Content="➖" Width="30" Height="30" Background="#2F3136" 
+                        Foreground="#FFFFFF" BorderBrush="Transparent" 
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="MinimizeButton_Click"/>
+                <Button x:Name="MaximizeButton" Content="🗖" Width="30" Height="30" Background="#2F3136" 
+                        Foreground="#FFFFFF" BorderBrush="Transparent" 
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="MaximizeButton_Click"/>
                 <Button Content="❌" Width="30" Height="30" Background="#2F3136" 
                         Foreground="#F04747" BorderBrush="Transparent" 
+                        WindowChrome.IsHitTestVisibleInChrome="True"
                         Click="CloseButton_Click"/>
             </StackPanel>
         </DockPanel>
