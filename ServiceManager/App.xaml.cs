@@ -13,10 +13,6 @@ namespace ServiceManager
     /// </summary>
     public partial class App : Application
     {
-        public static string _iService = "IService";
-        public static string _iServiceReg = "IServiceReg";
-        public static string _iReg = "IReg";
-
         private static Mutex? _mutex;
         private readonly string _regPath = @"software\secuidea";
 
