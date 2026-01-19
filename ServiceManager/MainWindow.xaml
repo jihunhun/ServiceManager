@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ServiceManager"
         Title="ServiceManager" Height="735" Width="1296" ResizeMode="CanResizeWithGrip"
-        Background="#36393F" WindowStyle="SingleBorderWindow">
+        Background="#36393F" WindowStyle="SingleBorderWindow" WindowStartupLocation="CenterScreen">
 
     <!-- WindowChrome 설정 -->
     <WindowChrome.WindowChrome>
