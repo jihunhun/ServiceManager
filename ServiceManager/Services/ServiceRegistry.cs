@@ -29,7 +29,7 @@ namespace ServiceManager.Services
             }
             catch (Exception ex)
             {
-                throw new Exception(ex.Message);
+                throw;
             }
         }
 
@@ -45,7 +45,7 @@ namespace ServiceManager.Services
                 string list = _regManager.ReadValue(_regSectionString, "ServiceList", "");
 
                 if (string.IsNullOrEmpty(list))
-                    return Task.FromResult((false, "List is null"));
+                    return Task.FromResult((false, "서비스 목록이 없습니다."));
 
                 var ObjectList = JsonConvert.DeserializeObject<ObservableCollection<ServiceInfo>>(list);
 
@@ -96,7 +96,7 @@ namespace ServiceManager.Services
                         }
                     }
                 }
-                return Task.FromResult((false, "serviceName is null"));
+                return Task.FromResult((false, "서비스를 찾을 수 없습니다."));
             }
             catch (Exception ex)
             {

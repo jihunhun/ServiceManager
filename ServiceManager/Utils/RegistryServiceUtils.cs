@@ -43,7 +43,7 @@ namespace ServiceManager.Utils
                         ServiceName = serviceName,
                         DisplayName = serviceKey.GetValue("DisplayName")?.ToString(),
                         Description = serviceKey.GetValue("Description")?.ToString(),
-                        StartType = serviceKey.GetValue("Start") as int?,
+                        StartType = serviceKey.GetValue("Start") is int startValue ? startValue : null,
                         ImagePath = normalizedPath
                     };
                 }
