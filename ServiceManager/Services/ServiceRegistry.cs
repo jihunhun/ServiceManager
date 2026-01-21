@@ -124,6 +124,9 @@ namespace ServiceManager.Services
             if (string.IsNullOrEmpty(servicePath))
                 return Task.FromResult((false, "서비스 경로가 필요합니다."));
 
+            if (IsDuplicate(registryInfo.ServiceName))
+                return Task.FromResult((false, "이미 등록된 서비스입니다."));
+
             try
             {
                 var displayName = !string.IsNullOrEmpty(registryInfo.DisplayName) ? registryInfo.DisplayName : registryInfo.ServiceName!;
@@ -149,5 +152,21 @@ namespace ServiceManager.Services
                 return Task.FromResult((false, "서비스를 찾을 수 없습니다."));
             }
         }
+
+        #region 내부 메서드
+
+        /// <summary>
+        /// 서비스 이름으로 중복 체크
+        /// </summary>
+        private bool IsDuplicate(string? serviceName)
+        {
+            if (string.IsNullOrEmpty(serviceName))
+                return false;
+
+            return _services.Any(s =>
+                string.Equals(s.ServiceName, serviceName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        #endregion
     }
 }
