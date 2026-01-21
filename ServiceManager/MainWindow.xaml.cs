@@ -13,46 +13,23 @@ namespace ServiceManager;
 /// </summary>
 public partial class MainWindow : Window
 {
+    // UI 관련 이벤트만 남김
     public MainWindow(MainWindowViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;
 
+        // 드롭다운 메뉴 아이템 설정
+        SetupDropdownMenu(viewModel);
+
         // Window가 닫힐 때 ViewModel 정리
         Closed += (s, e) => viewModel.Dispose();
     }
 
-    // 순수 UI 관련 이벤트만 남김
-    private void DockPanel_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void SetupDropdownMenu(MainWindowViewModel viewModel)
     {
-        if (e.LeftButton == MouseButtonState.Pressed)
-        {
-            DragMove();
-        }
-    }
-
-    private void CloseButton_Click(object sender, RoutedEventArgs e)
-    {
-        Close();
-    }
-
-    private void MinimizeButton_Click(object sender, RoutedEventArgs e)
-    {
-        WindowState = WindowState.Minimized;
-    }
-
-    private void MaximizeButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (WindowState == WindowState.Maximized)
-        {
-            WindowState = WindowState.Normal;
-            MaximizeButton.Content = "🗖";  // 최대화 아이콘
-        }
-        else
-        {
-            WindowState = WindowState.Maximized;
-            MaximizeButton.Content = "🗗";  // 복원 아이콘
-        }
+        AddServiceDropdown.AddMenuItem("파일에서 목록 추가", viewModel.AddServiceCommand);
+        AddServiceDropdown.AddMenuItem("서비스에서 목록 추가", viewModel.AddServiceFromListCommand);
     }
 
     private void ServiceDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)

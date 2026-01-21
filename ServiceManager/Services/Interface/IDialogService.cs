@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ServiceManager.Models.Service;
+
 namespace ServiceManager.Services.Interface
 {
     public interface IDialogService
@@ -27,5 +29,11 @@ namespace ServiceManager.Services.Interface
         /// 파일 열기 대화 상자를 표시합니다.
         /// </summary>
         string? ShowOpenFileDialog();
+        // 새로 추가
+        /// <summary>
+        /// 서비스 선택 대화 상자를 표시합니다.
+        /// </summary>
+        /// <returns>선택된 서비스 정보, 취소 시 null</returns>
+        ServiceRegistryInfo? ShowServiceSelectDialog();
     }
 }

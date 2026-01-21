@@ -64,6 +64,7 @@ namespace ServiceManager.ViewModels
         public ICommand RemoveServiceCommand { get; }
         public ICommand LoadServicesCommand { get; }
         public ICommand ReStartServiceCommand { get; }
+        public ICommand AddServiceFromListCommand { get; }
 
         #endregion
 
@@ -82,6 +83,7 @@ namespace ServiceManager.ViewModels
             StartServiceCommand = new AsyncRelayCommand(StartServiceAsync, CanExecuteServiceCommand); // params: 실행할 메서드와 실행 가능 조건
             StopServiceCommand = new AsyncRelayCommand(StopServiceAsync, CanExecuteServiceCommand);
             AddServiceCommand = new AsyncRelayCommand(AddServiceAsync);
+            AddServiceFromListCommand = new AsyncRelayCommand(AddServiceFromListAsync);
             RemoveServiceCommand = new AsyncRelayCommand(RemoveServiceAsync, CanExecuteServiceCommand);
             LoadServicesCommand = new AsyncRelayCommand(LoadServicesAsync);
             ReStartServiceCommand = new AsyncRelayCommand(ReStartServiceAsync, CanExecuteServiceCommand);
@@ -172,6 +174,7 @@ namespace ServiceManager.ViewModels
             }
         }
 
+        // 파일에서 선택/추가
         private async Task AddServiceAsync(object? parameter)
         {
             var filePath = _dialogService.ShowOpenFileDialog();
@@ -188,6 +191,30 @@ namespace ServiceManager.ViewModels
                 }
 
                 var result = await _serviceRegistry.RegInsService(serviceInfo, filePath);
+
+                if (!result.success)
+                {
+                    _dialogService.ShowError(result.message);
+                    return;
+                }
+
+                await SaveAndReloadServicesAsync();
+            }
+            catch (Exception ex)
+            {
+                _dialogService.ShowError($"오류: {ex.Message}");
+            }
+        }
+
+        // 서비스에서 선택/추가
+        private async Task AddServiceFromListAsync(object? parameter)
+        {
+            var serviceInfo = _dialogService.ShowServiceSelectDialog();
+            if (serviceInfo == null || !serviceInfo.IsValid) return;
+
+            try
+            {
+                var result = await _serviceRegistry.RegInsService(serviceInfo, serviceInfo.ImagePath);
 
                 if (!result.success)
                 {

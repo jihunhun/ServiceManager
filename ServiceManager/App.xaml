@@ -8,6 +8,7 @@
                 <ResourceDictionary Source="Styles/ScrollBarStyles.xaml"/>
                 <ResourceDictionary Source="Styles/ButtonStyles.xaml"/>
                 <ResourceDictionary Source="Styles/DataGridStyles.xaml"/>
+                <ResourceDictionary Source="Styles/ToggleButtonStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- 공통 리소스 -->

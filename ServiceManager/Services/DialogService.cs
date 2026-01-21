@@ -1,5 +1,7 @@
 ﻿using Microsoft.WindowsAPICodePack.Dialogs;
+using ServiceManager.Models.Service;
 using ServiceManager.Services.Interface;
+using ServiceManager.Views;
 
 namespace ServiceManager.Services
 {
@@ -44,6 +46,16 @@ namespace ServiceManager.Services
         {
             var dialog = new CommonOpenFileDialog { IsFolderPicker = false };
             return dialog.ShowDialog() == CommonFileDialogResult.Ok ? dialog.FileName : null;
+        }
+
+        public ServiceRegistryInfo? ShowServiceSelectDialog()
+        {
+            var dialog = new ServiceSelectDialog
+            {
+                Owner = System.Windows.Application.Current.MainWindow
+            };
+
+            return dialog.ShowDialog() == true ? dialog.SelectedService : null;
         }
     }
 }
