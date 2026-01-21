@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ServiceManager"
         xmlns:controls="clr-namespace:ServiceManager.Controls"
-        Title="ServiceManager" Height="735" Width="1296" ResizeMode="CanResizeWithGrip" 
+        Title="서비스 관리" Height="735" Width="1296" ResizeMode="CanResizeWithGrip" 
         Background="#36393F" WindowStyle="SingleBorderWindow" WindowStartupLocation="CenterScreen">
 
     <!-- WindowChrome 설정 -->
@@ -55,7 +55,7 @@
                                              Background="#5865F2"
                                              Margin="0,0,10,0"/>
 
-                    <Button Content="서비스 목록 삭제" 
+                    <Button Content="서비스 삭제" 
                             Style="{StaticResource ActionButtonStyle}"
                             Background="#D9534F" BorderBrush="#D9534F"
                             Command="{Binding RemoveServiceCommand}"/>
