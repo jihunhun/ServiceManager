@@ -6,6 +6,9 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
 using System.Windows.Input;
+
+using FileIOHelper;
+
 using ServiceManager.Models.Service;
 using ServiceManager.Services.Interface;
 using ServiceManager.Utils;
@@ -19,7 +22,8 @@ namespace ServiceManager.ViewModels
         private readonly IServiceControlService _serviceControlService;
         private readonly IServiceRegistry _serviceRegistry;
         private readonly System.Timers.Timer _serviceWatcher;
-        private readonly IDialogService _dialogService;  // 메시지 박스용 서비스
+        private readonly IDialogService _dialogService;
+        private readonly IIOHelper _logManager;
         #endregion
 
         #region Properties - UI와 바인딩
@@ -88,11 +92,13 @@ namespace ServiceManager.ViewModels
         public MainWindowViewModel(
             IServiceControlService serviceControlService,
             IServiceRegistry serviceRegistry,
-            IDialogService dialogService)
+            IDialogService dialogService,
+            IIOHelper logHelper)
         {
             _serviceControlService = serviceControlService;
             _serviceRegistry = serviceRegistry;
             _dialogService = dialogService;
+            _logManager = logHelper;
 
             // Command 초기화
             StartServiceCommand = new AsyncRelayCommand(StartServiceAsync, CanExecuteServiceCommand); // params: 실행할 메서드와 실행 가능 조건
@@ -106,6 +112,8 @@ namespace ServiceManager.ViewModels
             // 타이머 설정
             _serviceWatcher = new System.Timers.Timer(500);
             _serviceWatcher.Elapsed += OnServiceWatcherElapsed;
+
+            _logManager.WriteValue("", "", $"[{DateTime.Now}] [MainWindowViewModel] : 프로그램 시작");
 
             // 초기 로드
             _ = InitializeAsync();
@@ -155,9 +163,10 @@ namespace ServiceManager.ViewModels
                             failedServices.Add($"{service.Name}: {result.message}");
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception e)
                     {
-                        failedServices.Add($"{service.Name}: {ex.Message}");
+                        _logManager.WriteValue("", "", $"[{DateTime.Now}] [StartServiceAsync] : {service.Name} - {e.Message}");
+                        failedServices.Add($"{service.Name}: {e.Message}");
                     }
                 }
             }
@@ -203,9 +212,10 @@ namespace ServiceManager.ViewModels
                             failedServices.Add($"{service.Name}: {result.message}");
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception e)
                     {
-                        failedServices.Add($"{service.Name}: {ex.Message}");
+                        _logManager.WriteValue("", "", $"[{DateTime.Now}] [StopServiceAsync] : {service.Name} - {e.Message}");
+                        failedServices.Add($"{service.Name}: {e.Message}");
                     }
                 }
             }
@@ -296,9 +306,10 @@ namespace ServiceManager.ViewModels
 
                 await SaveAndReloadServicesAsync();
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                _dialogService.ShowError($"오류: {ex.Message}");
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [AddServiceAsync] : {e.Message}");
+                _dialogService.ShowError($"오류: {e.Message}");
             }
         }
 
@@ -320,9 +331,10 @@ namespace ServiceManager.ViewModels
 
                 await SaveAndReloadServicesAsync();
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                _dialogService.ShowError($"오류: {ex.Message}");
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [AddServiceFromListAsync] : {e.Message}");
+                _dialogService.ShowError($"오류: {e.Message}");
             }
         }
 
@@ -350,9 +362,10 @@ namespace ServiceManager.ViewModels
                         failedServices.Add(service.Name);
                     }
                 }
-                catch (Exception ex)
+                catch (Exception e)
                 {
-                    failedServices.Add($"{service.Name}: {ex.Message}");
+                    _logManager.WriteValue("", "", $"[{DateTime.Now}] [RemoveServiceAsync] : {e.Message}");
+                    failedServices.Add($"{service.Name}: {e.Message}");
                 }
             }
 
@@ -397,9 +410,9 @@ namespace ServiceManager.ViewModels
                             failedServices.Add($"중지 실패 - {service.Name}: {result.message}");
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception e)
                     {
-                        failedServices.Add($"중지 실패 - {service.Name}: {ex.Message}");
+                        failedServices.Add($"중지 실패 - {service.Name}: {e.Message}");
                     }
                 }
 
@@ -419,9 +432,9 @@ namespace ServiceManager.ViewModels
                             failedServices.Add($"시작 실패 - {service.Name}: {result.message}");
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception e)
                     {
-                        failedServices.Add($"시작 실패 - {service.Name}: {ex.Message}");
+                        failedServices.Add($"시작 실패 - {service.Name}: {e.Message}");
                     }
                 }
             }
@@ -446,9 +459,10 @@ namespace ServiceManager.ViewModels
                 await _serviceRegistry.RegLoadServiceList();
                 Services = new ObservableCollection<ServiceInfo>(_serviceRegistry.Rtn_ServiceList());
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                _dialogService.ShowError($"목록 불러오기 오류: {ex.Message}");
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [LoadServicesAsync] : {e.Message}");
+                _dialogService.ShowError($"목록 불러오기 오류: {e.Message}");
             }
             finally
             {
@@ -463,9 +477,10 @@ namespace ServiceManager.ViewModels
                 await _serviceRegistry.RegSaveServiceList();
                 await LoadServicesAsync(null);
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                _dialogService.ShowError($"목록 저장 오류: {ex.Message}");
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [SaveAndReloadServicesAsync] : {e.Message}");
+                _dialogService.ShowError($"목록 저장 오류: {e.Message}");
             }
         }
 
@@ -478,9 +493,9 @@ namespace ServiceManager.ViewModels
                     service.Status = await _serviceControlService.GetServiceStatusAsync(service.ServiceName);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // 타이머 콜백에서는 예외를 조용히 처리
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [OnServiceWatcherElapsed] : {ex.Message}");
             }
         }
 
@@ -492,6 +507,7 @@ namespace ServiceManager.ViewModels
         {
             _serviceWatcher.Stop();
             _serviceWatcher.Dispose();
+            _logManager.WriteValue("", "", $"[{DateTime.Now}] [MainWindowViewModel] : 프로그램 종료");
         }
 
         #endregion

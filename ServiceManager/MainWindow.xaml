@@ -22,7 +22,7 @@
 
     <Grid>
         <!-- 상단 패널 -->
-        <controls:TitleBar Title="ServiceManager" VerticalAlignment="Top"/>
+        <controls:TitleBar Title="서비스 관리" VerticalAlignment="Top"/>
 
         <Border BorderBrush="#202225" BorderThickness="2" CornerRadius="10" 
                 Padding="20" Background="#2F3136" Margin="20,50,20,20">

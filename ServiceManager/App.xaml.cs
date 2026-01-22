@@ -5,6 +5,7 @@ using FileIOHelper;
 using ServiceManager.Services;
 using ServiceManager.ViewModels;
 using SingletonManager;
+using System.IO;
 
 namespace ServiceManager
 {
@@ -35,17 +36,25 @@ namespace ServiceManager
 
             base.OnStartup(e);
 
+            // 로그 파일 경로
+            string basePath = AppDomain.CurrentDomain.BaseDirectory;
+            string month = DateTime.Now.ToString("yyyy-MM");
+            string day = DateTime.Now.ToString("yyyy-MM-dd");
+            string logPath = Path.Combine(basePath, "Log", month, day + ".log");
+
             // 서비스 등록
+            var logManager = new LogFileHelper(logPath);
             var regManager = new RegistryHelper(_regPath, Microsoft.Win32.RegistryHive.LocalMachine);
-            var serviceControlService = new ServiceControlService();
-            var serviceRegistry = new ServiceRegistry(regManager);
+            var serviceControlService = new ServiceControlService(logManager);
+            var serviceRegistry = new ServiceRegistry(regManager, logManager);
             var dialogService = new DialogService();
 
             // ViewModel 생성 (생성자 주입)
             var viewModel = new MainWindowViewModel(
                 serviceControlService,
                 serviceRegistry,
-                dialogService);
+                dialogService,
+                logManager);
 
             // View 생성 및 표시
             var mainWindow = new MainWindow(viewModel);

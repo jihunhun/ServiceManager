@@ -21,7 +21,7 @@
 
     <Grid>
         <!-- 커스텀 타이틀바 -->
-        <controls:TitleBar Title="새 서비스 등록" VerticalAlignment="Top"/>
+        <controls:TitleBar Title="신규 서비스 등록" VerticalAlignment="Top"/>
 
         <!-- 메인 콘텐츠 -->
         <Grid Margin="20, 50, 20, 20">

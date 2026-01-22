@@ -1,4 +1,5 @@
-﻿using ServiceManager.Services.Interface;
+﻿using FileIOHelper;
+using ServiceManager.Services.Interface;
 using ServiceManager.ViewModels.Base;
 
 using System.Diagnostics;
@@ -8,6 +9,8 @@ namespace ServiceManager.Services
 {
     public class ServiceControlService : ViewModelBase, IServiceControlService
     {
+        private readonly IIOHelper _logManager;
+
         private string ServiceName = string.Empty;
         private readonly TimeSpan _timeout = TimeSpan.FromSeconds(30);
 
@@ -25,9 +28,9 @@ namespace ServiceManager.Services
             set => SetProperty(ref _statusMessage, value);
         }
 
-        public ServiceControlService()
+        public ServiceControlService(IIOHelper logHelper)
         {
-
+            _logManager = logHelper;
         }
         public ServiceControlService(string serviceName)
         {
@@ -62,12 +65,14 @@ namespace ServiceManager.Services
 
                     return (true, "Service started successfully");
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException e)
                 {
+                    _logManager.WriteValue("", "", $"[{DateTime.Now}] [StartServiceAsync] : {e.Message}");
                     return (false, "Service not found");
                 }
                 catch (Exception e)
                 {
+                    _logManager.WriteValue("", "", $"[{DateTime.Now}] [StartServiceAsync] : {e.Message}");
                     return (false, $"Failed to start service: {e.Message}");
                 }
             });
@@ -102,12 +107,14 @@ namespace ServiceManager.Services
 
                     return (true, "Service stopped successfully");
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException e)
                 {
+                    _logManager.WriteValue("", "", $"[{DateTime.Now}] [StopServiceAsync] : {e.Message}");
                     return (false, "Service not found");
                 }
                 catch (Exception e)
                 {
+                    _logManager.WriteValue("", "", $"[{DateTime.Now}] [StopServiceAsync] : {e.Message}");
                     return (false, $"Failed to stop service: {e.Message}");
                 }
             });
@@ -148,6 +155,7 @@ namespace ServiceManager.Services
             }
             catch (Exception e)
             {
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [GetServiceStatusAsync] : {e.Message}");
                 StatusMessage = $"Error: {e.Message}";
                 return null;
             }

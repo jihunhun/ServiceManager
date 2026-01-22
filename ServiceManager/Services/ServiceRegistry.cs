@@ -13,11 +13,13 @@ namespace ServiceManager.Services
         private ObservableCollection<ServiceInfo> _services = new ObservableCollection<ServiceInfo>();
 
         private readonly IIOHelper _regManager;
+        private readonly IIOHelper _logManager;
         private string _regSectionString = "service";
 
-        public ServiceRegistry(IIOHelper iOHelper)
+        public ServiceRegistry(IIOHelper regHelper, IIOHelper logHelper)
         {
-            _regManager = iOHelper;
+            _regManager = regHelper;
+            _logManager = logHelper;
         }
 
         /// <summary>
@@ -32,8 +34,9 @@ namespace ServiceManager.Services
                 // 외부에서 리스트 조회 시 얕은 복사 사용
                 return _services.ToList();
             }
-            catch
+            catch (Exception e)
             {
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [Rtn_ServiceList] : {e.Message}");
                 throw;
             }
         }
@@ -57,8 +60,9 @@ namespace ServiceManager.Services
                 _services = ObjectList;
                 return Task.FromResult((true, "Success"));
             }
-            catch
+            catch (Exception e)
             {
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [RegLoadServiceList] : {e.Message}");
                 throw;
             }
         }
@@ -74,8 +78,9 @@ namespace ServiceManager.Services
                 _regManager.WriteValue(_regSectionString, "ServiceList", service);
                 return Task.FromResult((true, "Success"));
             }
-            catch
+            catch (Exception e)
             {
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [RegSaveServiceList] : {e.Message}");
                 throw;
             }
         }
@@ -103,8 +108,9 @@ namespace ServiceManager.Services
                 }
                 return Task.FromResult((false, "서비스를 찾을 수 없습니다."));
             }
-            catch
+            catch (Exception e)
             {
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [RegDelService] : {e.Message}");
                 throw;
             }
         }
@@ -147,8 +153,9 @@ namespace ServiceManager.Services
                 _services.Add(service);
                 return Task.FromResult((true, "Success"));
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException e)
             {
+                _logManager.WriteValue("", "", $"[{DateTime.Now}] [RegInsService] : {e.Message}");
                 return Task.FromResult((false, "서비스를 찾을 수 없습니다."));
             }
         }
