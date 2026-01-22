@@ -35,5 +35,9 @@ namespace ServiceManager.Services.Interface
         /// </summary>
         /// <returns>선택된 서비스 정보, 취소 시 null</returns>
         ServiceRegistryInfo? ShowServiceSelectDialog();
+        /// <summary>
+        /// 서비스 생성 다이얼로그 표시
+        /// </summary>
+        ServiceRegistryInfo? ShowServiceCreateDialog(string exePath);
     }
 }

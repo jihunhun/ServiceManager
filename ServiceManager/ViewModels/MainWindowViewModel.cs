@@ -230,20 +230,68 @@ namespace ServiceManager.ViewModels
 
             try
             {
+                // 이미 등록된 서비스인지 확인
                 var serviceInfo = RegistryServiceUtils.GetServiceInfoByExecutablePath(filePath);
 
-                if (serviceInfo == null || !serviceInfo.IsValid)
+                if (serviceInfo != null && serviceInfo.IsValid)
                 {
-                    _dialogService.ShowError("잘못된 파일이거나 존재하지 않는 서비스입니다.");
-                    return;
+                    // 이미 등록된 서비스는 기존 로직 (목록에만 추가)
+                    var result = await _serviceRegistry.RegInsService(serviceInfo, filePath);
+
+                    if (!result.success)
+                    {
+                        _dialogService.ShowError(result.message);
+                        return;
+                    }
                 }
-
-                var result = await _serviceRegistry.RegInsService(serviceInfo, filePath);
-
-                if (!result.success)
+                else
                 {
-                    _dialogService.ShowError(result.message);
-                    return;
+                    // 등록되지 않은 서비스는 새로 등록
+                    // 관리자 권한 확인
+                    if (!ServiceInstaller.IsRunningAsAdmin())
+                    {
+                        _dialogService.ShowError(
+                            "새 서비스를 등록하려면 관리자 권한으로 실행해야 합니다.\n" +
+                            "프로그램을 관리자 권한으로 다시 실행해 주세요.");
+                        return;
+                    }
+
+                    // 서비스 정보 입력 다이얼로그
+                    var newServiceInfo = _dialogService.ShowServiceCreateDialog(filePath);
+                    if (newServiceInfo == null) return;
+
+                    // sc create로 서비스 등록
+                    var startTypeString = newServiceInfo.StartType switch
+                    {
+                        2 => "auto",
+                        3 => "demand",
+                        4 => "disabled",
+                        _ => "demand"
+                    };
+
+                    var createResult = await ServiceInstaller.CreateServiceAsync(
+                        newServiceInfo.ServiceName!,
+                        newServiceInfo.DisplayName ?? newServiceInfo.ServiceName!,
+                        newServiceInfo.Description ?? string.Empty,
+                        filePath,
+                        startTypeString);
+
+                    if (!createResult.success)
+                    {
+                        _dialogService.ShowError(createResult.message);
+                        return;
+                    }
+
+                    // 목록에 추가
+                    var addResult = await _serviceRegistry.RegInsService(newServiceInfo, filePath);
+
+                    if (!addResult.success)
+                    {
+                        _dialogService.ShowError(addResult.message);
+                        return;
+                    }
+
+                    _dialogService.ShowSuccess("서비스가 성공적으로 등록되었습니다.");
                 }
 
                 await SaveAndReloadServicesAsync();

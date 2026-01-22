@@ -48,6 +48,10 @@ namespace ServiceManager.Services
             return dialog.ShowDialog() == CommonFileDialogResult.Ok ? dialog.FileName : null;
         }
 
+        /// <summary>
+        /// 서비스 선택 대화 상자를 표시합니다.
+        /// </summary>
+        /// <returns></returns>
         public ServiceRegistryInfo? ShowServiceSelectDialog()
         {
             var dialog = new ServiceSelectDialog
@@ -56,6 +60,24 @@ namespace ServiceManager.Services
             };
 
             return dialog.ShowDialog() == true ? dialog.SelectedService : null;
+        }
+
+        /// <summary>
+        /// 서비스 생성 다이얼로그 표시
+        /// </summary>
+        /// <param name="exePath"></param>
+        /// <returns></returns>
+        public ServiceRegistryInfo? ShowServiceCreateDialog(string exePath)
+        {
+            var dialog = new ServiceCreateDialog(exePath);
+            dialog.Owner = System.Windows.Application.Current.MainWindow;
+
+            if (dialog.ShowDialog() == true)
+            {
+                return dialog.Result;
+            }
+
+            return null;
         }
     }
 }
