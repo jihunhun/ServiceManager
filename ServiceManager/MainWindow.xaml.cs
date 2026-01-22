@@ -28,8 +28,8 @@ public partial class MainWindow : Window
 
     private void SetupDropdownMenu(MainWindowViewModel viewModel)
     {
-        AddServiceDropdown.AddMenuItem("파일에서 목록 추가", viewModel.AddServiceCommand);
-        AddServiceDropdown.AddMenuItem("서비스에서 목록 추가", viewModel.AddServiceFromListCommand);
+        AddServiceDropdown.AddMenuItem("파일에서 추가", viewModel.AddServiceCommand);
+        AddServiceDropdown.AddMenuItem("서비스에서 추가", viewModel.AddServiceFromListCommand);
     }
 
     private void ServiceDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)

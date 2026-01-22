@@ -1,5 +1,7 @@
 ﻿using ServiceManager.Services.Interface;
 using ServiceManager.ViewModels.Base;
+
+using System.Diagnostics;
 using System.ServiceProcess;
 
 namespace ServiceManager.Services
@@ -39,40 +41,36 @@ namespace ServiceManager.Services
 
         public async Task<(bool success, string message)> StartServiceAsync(string serviceName)
         {
-            try
+            return await Task.Run(async () =>
             {
-                using (var service = new ServiceController(serviceName))
+                try
                 {
-                    await RefreshServiceStatusAsync(serviceName);
-
-                    if (service.Status == ServiceControllerStatus.Running)
+                    using (var service = new ServiceController(serviceName))
                     {
-                        return (true, "Service is already running");
+                        service.Refresh();
+
+                        if (service.Status == ServiceControllerStatus.Running)
+                            return (true, "Service is already running");
+
+                        if (service.Status == ServiceControllerStatus.StartPending)
+                            return (true, "Service is starting");
+
+                        service.Start();  // 이제 백그라운드 스레드에서 실행
                     }
 
-                    if (service.Status == ServiceControllerStatus.StartPending)
-                    {
-                        return (true, "Service is starting");
-                    }
+                    await WaitForStatusWithPollingAsync(serviceName, ServiceControllerStatus.Running);
 
-                    service.Start();
-                    await RefreshServiceStatusAsync(serviceName);
-                    await WaitForStatusAsync(service, ServiceControllerStatus.Running);
-                    await RefreshServiceStatusAsync(serviceName);
+                    return (true, "Service started successfully");
                 }
-
-                return (true, "Service started successfully");
-            }
-            catch (InvalidOperationException)
-            {
-                StatusMessage = "Service not found";
-                return (false, "Service not found");
-            }
-            catch (Exception e)
-            {
-                await RefreshServiceStatusAsync(serviceName);
-                return (false, $"Failed to start service: {e.Message}");
-            }
+                catch (InvalidOperationException)
+                {
+                    return (false, "Service not found");
+                }
+                catch (Exception e)
+                {
+                    return (false, $"Failed to start service: {e.Message}");
+                }
+            });
         }
 
         public async Task<(bool success, string message)> StopServiceAsync()
@@ -82,40 +80,37 @@ namespace ServiceManager.Services
 
         public async Task<(bool success, string message)> StopServiceAsync(string serviceName)
         {
-            try
+            return await Task.Run(async () =>
             {
-                using (var service = new ServiceController(serviceName))
+                try
                 {
-                    await RefreshServiceStatusAsync(serviceName);
-
-                    if (service.Status == ServiceControllerStatus.Stopped)
+                    using (var service = new ServiceController(serviceName))
                     {
-                        return (true, "Service is already stopped");
+                        service.Refresh();
+
+                        if (service.Status == ServiceControllerStatus.Stopped)
+                            return (true, "Service is already stopped");
+
+                        if (service.Status == ServiceControllerStatus.StopPending)
+                            return (true, "Service is stopping");
+
+                        service.Stop();  // 이제 백그라운드 스레드에서 실행
                     }
 
-                    if (service.Status == ServiceControllerStatus.StopPending)
-                    {
-                        return (true, "Service is stopping");
-                    }
+                    // 폴링은 UI 스레드로 돌아와서 실행 (상태 업데이트 필요)
+                    await WaitForStatusWithPollingAsync(serviceName, ServiceControllerStatus.Stopped);
 
-                    service.Stop();
-                    await RefreshServiceStatusAsync(serviceName);
-                    await WaitForStatusAsync(service, ServiceControllerStatus.Stopped);
-                    await RefreshServiceStatusAsync(serviceName);
+                    return (true, "Service stopped successfully");
                 }
-
-                return (true, "Service stopped successfully");
-            }
-            catch (InvalidOperationException)
-            {
-                StatusMessage = "Service not found";
-                return (false, "Service not found");
-            }
-            catch (Exception e)
-            {
-                await RefreshServiceStatusAsync(serviceName);
-                return (false, $"Failed to stop service: {e.Message}");
-            }
+                catch (InvalidOperationException)
+                {
+                    return (false, "Service not found");
+                }
+                catch (Exception e)
+                {
+                    return (false, $"Failed to stop service: {e.Message}");
+                }
+            });
         }
         /// <summary>
         /// 서비스 상태를 갱신
@@ -158,12 +153,31 @@ namespace ServiceManager.Services
             }
         }
 
+        // 블로킹 방식
         private async Task WaitForStatusAsync(ServiceController service, ServiceControllerStatus desiredStatus)
         {
             await Task.Run(() =>
             {
                 service.WaitForStatus(desiredStatus, _timeout);
             });
+        }
+
+        // 폴링 방식
+        private async Task<bool> WaitForStatusWithPollingAsync(string serviceName, ServiceControllerStatus desiredStatus, int pollingIntervalMs = 200, int timeoutMs = 30000)
+        {
+            var stopwatch = Stopwatch.StartNew();
+
+            while (stopwatch.ElapsedMilliseconds < timeoutMs)
+            {
+                var currentStatus = await RefreshServiceStatusAsync(serviceName);
+
+                if (currentStatus == desiredStatus)
+                    return true;
+
+                await Task.Delay(pollingIntervalMs); // UI 쓰레드 해제 + 상태 업데이트 기회 제공
+            }
+
+            return false; // 타임아웃
         }
 
     }

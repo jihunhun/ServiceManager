@@ -53,6 +53,21 @@ namespace ServiceManager.ViewModels
             set => SetProperty(ref _isLoading, value);
         }
 
+        // 로딩 상태
+        private bool _isProcessing;
+        public bool IsProcessing
+        {
+            get => _isProcessing;
+            set => SetProperty(ref _isProcessing, value);
+        }
+
+        private string _currentOperation = string.Empty;
+        public string CurrentOperation
+        {
+            get => _currentOperation;
+            set => SetProperty(ref _currentOperation, value);
+        }
+
         #endregion
 
         #region Commands 
@@ -118,23 +133,39 @@ namespace ServiceManager.ViewModels
             if (SelectedServices == null || !SelectedServices.Any()) return;
 
             var failedServices = new List<string>();
+            var serviceList = SelectedServices.ToList();
 
-            foreach (var service in SelectedServices.ToList())
+            IsProcessing = true;
+            _serviceWatcher.Stop();
+
+            try
             {
-                if (string.IsNullOrEmpty(service.ServiceName)) continue;
-
-                try
+                for (int i = 0; i < serviceList.Count; i++)
                 {
-                    var result = await _serviceControlService.StartServiceAsync(service.ServiceName);
-                    if (!result.success)
+                    var service = serviceList[i];
+                    if (string.IsNullOrEmpty(service.ServiceName)) continue;
+
+                    CurrentOperation = $"서비스 시작 중... ({i + 1}/{serviceList.Count})\n{service.Name}";
+
+                    try
                     {
-                        failedServices.Add($"{service.Name}: {result.message}");
+                        var result = await _serviceControlService.StartServiceAsync(service.ServiceName);
+                        if (!result.success)
+                        {
+                            failedServices.Add($"{service.Name}: {result.message}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        failedServices.Add($"{service.Name}: {ex.Message}");
                     }
                 }
-                catch (Exception ex)
-                {
-                    failedServices.Add($"{service.Name}: {ex.Message}");
-                }
+            }
+            finally
+            {
+                IsProcessing = false;
+                CurrentOperation = string.Empty;
+                _serviceWatcher.Start();
             }
 
             if (failedServices.Any())
@@ -149,23 +180,40 @@ namespace ServiceManager.ViewModels
             if (SelectedServices == null || !SelectedServices.Any()) return;
 
             var failedServices = new List<string>();
+            var serviceList = SelectedServices.ToList();
 
-            foreach (var service in SelectedServices.ToList())
+            IsProcessing = true;
+            _serviceWatcher.Stop();  // 타이머 일시 중지
+
+            try
             {
-                if (string.IsNullOrEmpty(service.ServiceName)) continue;
-
-                try
+                for (int i = 0; i < serviceList.Count; i++)
                 {
-                    var result = await _serviceControlService.StopServiceAsync(service.ServiceName);
-                    if (!result.success)
+                    var service = serviceList[i];
+                    if (string.IsNullOrEmpty(service.ServiceName)) continue;
+
+                    // 현재 작업 상태 표시
+                    CurrentOperation = $"서비스 중지 중... ({i + 1}/{serviceList.Count})\n{service.Name}";
+
+                    try
                     {
-                        failedServices.Add($"{service.Name}: {result.message}");
+                        var result = await _serviceControlService.StopServiceAsync(service.ServiceName);
+                        if (!result.success)
+                        {
+                            failedServices.Add($"{service.Name}: {result.message}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        failedServices.Add($"{service.Name}: {ex.Message}");
                     }
                 }
-                catch (Exception ex)
-                {
-                    failedServices.Add($"{service.Name}: {ex.Message}");
-                }
+            }
+            finally
+            {
+                IsProcessing = false;
+                CurrentOperation = string.Empty;
+                _serviceWatcher.Start();  // 타이머 재개
             }
 
             if (failedServices.Any())
@@ -277,16 +325,68 @@ namespace ServiceManager.ViewModels
         {
             if (SelectedServices == null || !SelectedServices.Any()) return;
 
+            var failedServices = new List<string>();
+            var serviceList = SelectedServices.ToList();
+
+            IsProcessing = true;
+            _serviceWatcher.Stop();
+
             try
             {
-                // 서비스 중지
-                await StopServiceAsync(parameter);
-                // 서비스 실행
-                await StartServiceAsync(parameter);
+                // 1. 모든 서비스 중지
+                for (int i = 0; i < serviceList.Count; i++)
+                {
+                    var service = serviceList[i];
+                    if (string.IsNullOrEmpty(service.ServiceName)) continue;
+
+                    CurrentOperation = $"서비스 중지 중... ({i + 1}/{serviceList.Count})\n{service.Name}";
+
+                    try
+                    {
+                        var result = await _serviceControlService.StopServiceAsync(service.ServiceName);
+                        if (!result.success)
+                        {
+                            failedServices.Add($"중지 실패 - {service.Name}: {result.message}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        failedServices.Add($"중지 실패 - {service.Name}: {ex.Message}");
+                    }
+                }
+
+                // 2. 모든 서비스 시작
+                for (int i = 0; i < serviceList.Count; i++)
+                {
+                    var service = serviceList[i];
+                    if (string.IsNullOrEmpty(service.ServiceName)) continue;
+
+                    CurrentOperation = $"서비스 시작 중... ({i + 1}/{serviceList.Count})\n{service.Name}";
+
+                    try
+                    {
+                        var result = await _serviceControlService.StartServiceAsync(service.ServiceName);
+                        if (!result.success)
+                        {
+                            failedServices.Add($"시작 실패 - {service.Name}: {result.message}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        failedServices.Add($"시작 실패 - {service.Name}: {ex.Message}");
+                    }
+                }
             }
-            catch (Exception ex)
+            finally
             {
-                _dialogService.ShowError($"서비스 재시작 오류: {ex.Message}");
+                IsProcessing = false;
+                CurrentOperation = string.Empty;
+                _serviceWatcher.Start();
+            }
+
+            if (failedServices.Any())
+            {
+                _dialogService.ShowError($"서비스 재시작 오류:\n{string.Join("\n", failedServices)}");
             }
         }
 

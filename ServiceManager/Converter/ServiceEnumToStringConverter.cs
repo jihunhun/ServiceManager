@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Data;
 
-namespace ServiceManager
+namespace ServiceManager.Converter
 {
     public class ServiceEnumToStringConverter : IValueConverter
     {
