@@ -1,10 +1,9 @@
-﻿using System.Threading;
+using System.Threading;
 using System.Windows;
-using FileIOHelper.Helpers;
-using FileIOHelper;
+using IOHelper;
+using IOHelper.Helpers;
 using ServiceManager.Services;
 using ServiceManager.ViewModels;
-using SingletonManager;
 using System.IO;
 
 namespace ServiceManager
@@ -18,7 +17,7 @@ namespace ServiceManager
         private readonly string _regPath = @"software\secuidea";
 
         protected override void OnStartup(StartupEventArgs e)
-        {
+        {            
             const string appName = "ServiceManager";
 
             _mutex = new Mutex(true, appName, out bool isNewInstance);
